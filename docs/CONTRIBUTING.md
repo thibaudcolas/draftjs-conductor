@@ -15,7 +15,36 @@ Please note that this project is released with a [Contributor Code of Conduct](C
 ```sh
 nvm install "$(cat .node-version)"
 # Then, install all project dependencies.
-npm install
+npm install --global pnpm@12.18.0
+pnpm install --frozen-lockfile
+# Optional local commit hooks
+pnpm hooks:install
+```
+
+### Editor tests
+
+Run `pnpm test:ci` for Vite+ builds, TypeScript checks, Oxlint, Wagtail Stylelint, both Draft.js versions, and Chromium integration tests. Node 26 and pnpm 12 are development requirements. The demos still use React 16.14. Storybook 10 supports React 16 and reports an optional peer warning for Vite+ 1.
+
+```sh
+pnpm test:versions
+pnpm test:properties
+DRAFTJS_VERSION=0.10 pnpm test:properties
+pnpm storybook
+```
+
+[Hegel](https://github.com/hegeldev/hegel) generates up to 100 examples per property and shrinks failures. Local counterexamples are cached under `.hegel/`. Vitest loads Draft.js 0.11.7 by default and 0.10.5 with `DRAFTJS_VERSION=0.10`. Both suites run in CI with 100% coverage thresholds.
+
+The properties in `src/conductor.property.test.ts` cover raw conversion, empty content, HTML escaping, clipboard fallback, selection replacement, undo histories and list CSS. Browser tests transfer styled text between editors via copy and cut and check deep list layout. Bombadil mixes clipboard transfers with typing, selection, toolbar and read-only changes and checks serialization, ranges, block identity and editor availability.
+
+Rebuild the static stories after changes. The browser tests serve them on a temporary loopback port. [Bombadil](https://bombadil.bot) runs separately from CI in headless Chrome. The default exploration lasts 15 seconds. A violation fails the Vitest test and prints a trace path.
+
+```sh
+DRAFTJS_VERSION=0.10 pnpm test:stories
+pnpm test:stories
+pnpm test:bombadil
+BOMBADIL_TIME=2m pnpm test:bombadil
+pnpm exec bombadil browser inspect /path/to/trace.bin
+BOMBADIL_TRACE=/path/to/trace.bin pnpm test:bombadil
 ```
 
 ### Working on the project
@@ -26,45 +55,45 @@ npm install
 # Make sure you use the right node version.
 nvm use "$(cat .node-version)"
 # Start the server and the development tools.
-npm run start
+pnpm run start
 # Runs linting.
-npm run lint
+pnpm run lint
 # Re-format the project (Oxfmt, with Prettier for Flow definitions).
-npm run format
+pnpm run format
 # Run tests in a watcher.
-npm run test:watch
+pnpm run test:watch
 # Open the coverage report with:
-npm run report:coverage
+pnpm run report:coverage
 # Test both supported Draft.js versions (also run by CI and Git hooks).
-npm run test:versions
+pnpm run test:versions
 # Run one version explicitly.
-DRAFTJS_VERSION=0.10 npm test
-DRAFTJS_VERSION=0.11 npm test
+DRAFTJS_VERSION=0.10 pnpm test
+DRAFTJS_VERSION=0.11 pnpm test
 # Build the demo and library.
-npm run build
+pnpm run build
 # Preview the production demo.
-npm run preview
+pnpm run preview
 # View other available commands with:
-npm run
+pnpm run
 ```
 
-The Vite Plus demo is served at `/draftjs-conductor/`. Production files and library bundles are written to `dist/`. Tests use Vitest via Vite Plus and React Testing Library. `DRAFTJS_VERSION` selects Draft.js 0.10.5 or 0.11.7, including internal module imports. Coverage reports are kept separately in `coverage/0.10/` and `coverage/0.11/`. `npm run test:ci` runs linting, builds, and both test suites.
+The Vite Plus demo is served at `/draftjs-conductor/`. Production files and library bundles are written to `dist/`. Tests use Vitest via Vite Plus and React Testing Library. `DRAFTJS_VERSION` selects Draft.js 0.10.5 or 0.11.7, including internal module imports. Coverage reports are kept separately in `coverage/0.10/` and `coverage/0.11/`. `pnpm run test:ci` runs linting, builds, and both test suites.
 
 ### Code style
 
-This project uses [Vite Plus](https://viteplus.dev/) for builds, tests, formatting, linting, and type checks. Configuration lives in `vite.config.mts`. `npm run lint` runs `vp check`, enforces zero lint warnings, and checks the Flow definitions with [Prettier](https://prettier.io/), which is also retained for the CSS snapshot test and release formatting.
+This project uses [Vite Plus](https://viteplus.dev/) for builds, tests, formatting, linting, and type checks. Configuration lives in `vite.config.mts`. `pnpm run lint` runs `vp check`, enforces zero lint warnings, and checks the Flow definitions with [Prettier](https://prettier.io/), which is also retained for the CSS snapshot test and release formatting.
 
-`npm run build` checks types, builds the demo with `vp build`, and produces CJS, ESM, and declaration bundles with `vp pack`. Both builds share `dist/`, so packaging preserves the demo files. No global Vite Plus installation is needed; npm scripts use the pinned local toolchain.
+`pnpm run build` checks types, builds the demo with `vp build`, and produces CJS, ESM, and declaration bundles with `vp pack`. Both builds share `dist/`, so packaging preserves the demo files. No global Vite Plus installation is needed; pnpm scripts use the pinned local toolchain.
 
-Keep `vite-plus`, its `vite` alias, and the bundled `vitest` and coverage-provider versions aligned when upgrading. After dependency changes, run `npm run test:ci` to validate both supported Draft.js versions.
+Keep `vite-plus`, its `vite` alias, and the bundled `vitest` and coverage-provider versions aligned when upgrading. After dependency changes, run `pnpm run test:ci` to validate both supported Draft.js versions.
 
 ### Git hooks
 
-`npm install` installs the [Vite Plus Git hooks](https://viteplus.dev/guide/commit-hooks) with `vp config --no-agent`. The committed scripts live in `.vite-hooks/`; Vite Plus generates the ignored dispatcher in `.vite-hooks/_/`.
+`pnpm hooks:install` installs the [Vite Plus Git hooks](https://viteplus.dev/guide/commit-hooks) with `vp config --no-agent`. The committed scripts live in `.vite-hooks/`; Vite Plus generates the ignored dispatcher in `.vite-hooks/_/`.
 
 Before a commit, `vp staged` formats and checks staged files using the `staged` configuration in `vite.config.mts`. It preserves unstaged changes, including partially staged files. Flow definitions use Prettier. Code, snapshot, dependency, and Node version changes run the tests against both Draft.js versions. Tasks run sequentially so tests see the formatted files. The commit-message hook checks Conventional Commits with commitlint.
 
-Run `npx vp hooks status` to inspect hook installation, `npx vp hooks disable` to disable hooks in your clone, or `npx vp hooks enable` to re-enable them. To skip hooks for one commit, use `VP_GIT_HOOKS=0 git commit`. No global Vite Plus installation is required.
+Run `pnpm exec vp hooks status` to inspect hook installation, `pnpm exec vp hooks disable` to disable hooks in your clone, or `pnpm exec vp hooks enable` to re-enable them. To skip hooks for one commit, use `VP_GIT_HOOKS=0 git commit`. No global Vite Plus installation is required.
 
 ## Releases
 

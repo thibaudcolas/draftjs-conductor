@@ -36,9 +36,10 @@ jobs:
         with:
           node-version-file: ".node-version"
           package-manager-cache: false
-      - run: npm ci
-      - run: npm run build
-      - run: npx semantic-release
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GIT_AUTHOR_NAME: ${{ secrets.GIT_AUTHOR_NAME }}

@@ -16,6 +16,7 @@ import {
 import {
   getListNestingStyles,
   blockDepthStyleFn,
+  registerCopySource,
   onDraftEditorCopy,
   onDraftEditorCut,
   handleDraftEditorPastedText,
@@ -23,6 +24,7 @@ import {
   serialiseEditorStateToRaw,
 } from "../../lib/index";
 
+import draft from "draft-js/package.json";
 import SentryBoundary from "./SentryBoundary";
 import Highlight from "./Highlight";
 import Link, { linkStrategy } from "./Link";
@@ -139,6 +141,15 @@ class DemoEditor extends Component<DemoEditorProps, DemoEditorState> {
       readOnly: false,
     };
   }
+
+  // Draft.js 0.10 ignores the onCopy and onCut props. Register native
+  // listeners only for that version, and release them when the ref detaches.
+  private source: ReturnType<typeof registerCopySource> | undefined;
+
+  private attachLegacyEditor = (editor: Editor | null) => {
+    this.source?.unregister();
+    this.source = editor ? registerCopySource(editor) : undefined;
+  };
 
   onChange = (nextState: EditorState) => {
     this.setState({
@@ -316,6 +327,9 @@ class DemoEditor extends Component<DemoEditorProps, DemoEditorState> {
             </button>
           </div>
           <Editor
+            ref={
+              draft.version.startsWith("0.10.") ? this.attachLegacyEditor : null
+            }
             editorState={editorState}
             readOnly={readOnly}
             onChange={this.onChange}
