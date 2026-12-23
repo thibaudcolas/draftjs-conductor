@@ -33,8 +33,8 @@
   "browserslist": "> 1%, not IE 11",
   "devDependencies": {
     "@antithesishq/bombadil": "0.9.0",
-    "@commitlint/cli": "21.2.3",
-    "@commitlint/config-conventional": "21.2.3",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@hegeldev/hegel": "0.6.8",
     "@semantic-release/changelog": "8.0.0",
     "@semantic-release/exec": "8.0.1",
