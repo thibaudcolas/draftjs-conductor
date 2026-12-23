@@ -48,12 +48,7 @@ module.exports = {
       {
         message:
           "chore(release): v${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
-        assets: [
-          "README.md",
-          "CHANGELOG.md",
-          "package.json",
-          "package-lock.json",
-        ],
+        assets: ["README.md", "CHANGELOG.md", "package.json", "pnpm-lock.yaml"],
       },
     ],
     [

@@ -5,3 +5,7 @@ dist/
 *.bundle.js
 public/source-map-explorer.html
 build/
+
+pnpm-lock.yaml
+storybook-static/
+.hegel/

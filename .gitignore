@@ -94,3 +94,6 @@ lib64
 .env.test.local
 .env.production.local
 .vitest/
+
+.hegel/
+storybook-static/

@@ -21,8 +21,8 @@ export default defineConfig({
     // Oxfmt and Oxlint ignore these Flow definitions.
     "docs/flow-typed/**/*.js": "prettier --write --parser flow",
     // Return a command so staged filenames are not passed as test filters.
-    "{*.{js,mjs,ts,mts,tsx,snap},package.json,package-lock.json,.node-version}":
-      () => "npm run test:versions -s",
+    "{*.{js,mjs,ts,mts,tsx,snap},package.json,pnpm-lock.yaml,.node-version}":
+      () => "pnpm test:versions",
   },
   pack: {
     entry: { "draftjs-conductor": "src/lib/index.ts" },
@@ -34,9 +34,9 @@ export default defineConfig({
     target: "es2020",
     outExtensions: ({ format }) => ({
       js: format === "cjs" ? ".cjs.js" : ".esm.js",
-      dts: ".d.ts",
+      dts: format === "cjs" ? ".d.cts" : ".d.ts",
     }),
-    deps: { neverBundle: [/^draft-js(?:\/|$)/] },
+    deps: { neverBundle: ["react", "immutable", /^draft-js(?:\/|$)/] },
   },
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
@@ -195,6 +195,8 @@ export default defineConfig({
     sortPackageJson: false,
     ignorePatterns: [
       "docs/flow-typed/**",
+      "pnpm-lock.yaml",
+      "storybook-static/",
       "node_modules",
       "*.min.js",
       "coverage/",
@@ -225,6 +227,7 @@ export default defineConfig({
   base: "/draftjs-conductor/",
   test: {
     environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/setupTests.js"],
     // Resolve both the public API and internal imports to the selected version.
     alias: [

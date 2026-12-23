@@ -24,18 +24,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: ".node-version"
-          cache: npm
+          package-manager-cache: false
       # Always verify the manifest and lockfile, even when the cache hits.
-      - run: npm ci
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
       # Test Git hooks in CI, to make sure script upgrades do not break them.
-      - run: npm run prepare
+      - run: pnpm hooks:install
       # Test commit message validation in CI.
       - run: git log -1 --pretty=%B >> latest.log && git hook run commit-msg -- latest.log
       # test:ci runs the full suite against Draft.js 0.11.7 AND 0.10.5.
-      - run: npm run test:ci
-      - run: npx commitlint --from HEAD~${{ github.event.pull_request.commits }} --to HEAD
+      - run: pnpm run test:ci
+      - run: pnpm exec commitlint --from HEAD~${{ github.event.pull_request.commits }} --to HEAD
         if: ${{ github.event_name == 'pull_request' }}
-      - run: npm run report:package
+      - run: pnpm run report:package
       - run: cp -R coverage dist/coverage
       - uses: actions/upload-artifact@v7
         with:
