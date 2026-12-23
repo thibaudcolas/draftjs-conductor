@@ -23,11 +23,5 @@
     "checkJs": true,
     "noImplicitOverride": true
   },
-  "include": [
-    "src",
-    "vite.config.mts",
-    "stories",
-    "tests/**/*.ts",
-    ".storybook/*.ts"
-  ]
+  "include": ["src", "vite.config.mts", "tests/**/*.ts", "tests/**/*.tsx"]
 }
