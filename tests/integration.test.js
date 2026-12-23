@@ -79,11 +79,18 @@ it.each(["copy", "cut"])(
           }, action);
           expect(data[0]).toBe(text);
           expect(data[1]).toContain("data-draftjs-conductor-fragment");
+          // Draft can finish cutting after the target editor has rendered.
+          const expectedSource = action === "cut" ? prefix : prefix + text;
           await page.waitForFunction(
-            (expected) =>
-              JSON.parse(document.querySelectorAll("textarea")[1].value)
-                ?.blocks[0].text === expected,
+            (before, after) => {
+              const [from, to] = Array.from(
+                document.querySelectorAll("textarea"),
+                (el) => JSON.parse(el.value)?.blocks[0].text ?? "",
+              );
+              return from === before && to === after;
+            },
             { timeout: 3000 },
+            expectedSource,
             text,
           );
           const [source, target] = await page.$$eval("textarea", (els) =>
@@ -93,9 +100,7 @@ it.each(["copy", "cut"])(
             { offset: 0, length: text.length, style },
           ]);
           expect(target.blocks[0].text).toBe(text);
-          expect(source?.blocks[0].text ?? "").toBe(
-            action === "cut" ? prefix : prefix + text,
-          );
+          expect(source?.blocks[0].text ?? "").toBe(expectedSource);
         } finally {
           await page.close();
         }
