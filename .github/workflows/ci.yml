@@ -31,9 +31,7 @@ jobs:
       # Always verify the manifest and lockfile, even when the cache hits.
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      # Test Git hooks in CI, to make sure script upgrades do not break them.
-      - run: pnpm hooks:install
-      # Test commit message validation in CI.
+      # Verify that prepare installed the Vite+ dispatcher.
       - run: git log -1 --pretty=%B >> latest.log && git hook run commit-msg -- latest.log
       # test:ci runs the full suite against Draft.js 0.11.7 AND 0.10.5.
       - run: pnpm run test:ci

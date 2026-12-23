@@ -17,8 +17,6 @@ nvm install "$(cat .node-version)"
 # Then, install all project dependencies.
 npm install --global pnpm@12.18.0
 pnpm install --frozen-lockfile
-# Optional local commit hooks
-pnpm hooks:install
 ```
 
 ### Editor tests
@@ -88,11 +86,11 @@ Keep `vite-plus`, its `vite` alias, and the bundled `vitest` and coverage-provid
 
 ### Git hooks
 
-`pnpm hooks:install` installs the [Vite Plus Git hooks](https://viteplus.dev/guide/commit-hooks) with `vp config --no-agent`. The committed scripts live in `.vite-hooks/`; Vite Plus generates the ignored dispatcher in `.vite-hooks/_/`.
+A fresh `pnpm install` runs `vp config --no-agent` during `prepare` to install the [Vite+ Git hooks](https://viteplus.dev/guide/commit-hooks). Git runs the scripts in `.vite-hooks/` through the generated dispatcher in `.vite-hooks/_/`.
 
-Before a commit, `vp staged` formats and checks staged files using the `staged` configuration in `vite.config.mts`. It preserves unstaged changes, including partially staged files. Flow definitions use Prettier. Code, snapshot, dependency, and Node version changes run the tests against both Draft.js versions. Tasks run sequentially so tests see the formatted files. The commit-message hook checks Conventional Commits with commitlint.
+Before each commit, `vp staged` runs the tasks in `vite.config.mts` in order. Vite+ formats and checks staged files. Prettier formats Flow definitions. Changes to code, snapshots, dependencies or the Node version run the suite on both Draft.js versions. Git checks staged whitespace and commitlint checks the commit message.
 
-Run `pnpm exec vp hooks status` to inspect hook installation, `pnpm exec vp hooks disable` to disable hooks in your clone, or `pnpm exec vp hooks enable` to re-enable them. To skip hooks for one commit, use `VP_GIT_HOOKS=0 git commit`. No global Vite Plus installation is required.
+If dependencies are already installed, run `pnpm run prepare` once. Use `pnpm exec vp hooks status` to check installation. Run `pnpm exec vp hooks disable` or `pnpm exec vp hooks enable` to change the setting for this clone. To skip hooks for one commit, use `VP_GIT_HOOKS=0 git commit`.
 
 ## Releases
 
