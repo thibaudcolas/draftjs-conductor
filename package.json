@@ -1,6 +1,6 @@
 {
   "name": "draftjs-conductor",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "📝✨ Little Draft.js helpers to make rich text editors “just work”",
   "author": "Thibaud Colas",
   "license": "MIT",
