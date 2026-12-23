@@ -115,3 +115,27 @@ it("applies depth classes and indentation beyond the Draft.js limit", async () =
     await page.close();
   }
 });
+
+it.each(["Backspace", "Delete"])(
+  "%s removes a rule without merging text into it",
+  async (key) => {
+    const page = await openStory("clipboard");
+    try {
+      await page.focus("[contenteditable=true]");
+      await page.click("button::-p-text(HR)");
+      await page.click(".DemoEditor [data-block=true]:last-child");
+      await page.keyboard.type("abc");
+      await page.keyboard.press("Home");
+      if (key === "Delete") await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press(key);
+      const raw = await page.$eval("textarea", (el) => JSON.parse(el.value));
+      expect(raw.blocks.map(({ type, text }) => [type, text])).toEqual([
+        ["unstyled", ""],
+        ["unstyled", "abc"],
+      ]);
+      expect(raw.entityMap).toEqual({});
+    } finally {
+      await page.close();
+    }
+  },
+);

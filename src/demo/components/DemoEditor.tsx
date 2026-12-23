@@ -258,6 +258,19 @@ class DemoEditor extends Component<DemoEditorProps, DemoEditorState> {
     return "not-handled";
   };
 
+  // Draft's default deletion can merge a paragraph into a non-editable
+  // atomic block. RichUtils removes the adjacent block as a unit.
+  handleKeyCommand = (
+    command: string,
+    state: EditorState,
+  ): DraftHandleValue => {
+    if (command !== "backspace" && command !== "delete") return "not-handled";
+    const next = RichUtils.handleKeyCommand(state, command);
+    if (!next) return "not-handled";
+    this.onChange(next);
+    return "handled";
+  };
+
   keyBindingFn = (event: React.KeyboardEvent) => {
     const TAB = 9;
 
@@ -337,6 +350,7 @@ class DemoEditor extends Component<DemoEditorProps, DemoEditorState> {
             blockRendererFn={this.blockRenderer}
             blockStyleFn={blockDepthStyleFn}
             keyBindingFn={this.keyBindingFn}
+            handleKeyCommand={this.handleKeyCommand}
             onCopy={onDraftEditorCopy}
             onCut={onDraftEditorCut}
             handlePastedText={this.handlePastedText}
