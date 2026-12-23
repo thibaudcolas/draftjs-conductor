@@ -1,6 +1,5 @@
 import { ContentBlock, ContentState, DraftDecoratorType, Editor, EditorState, RawDraftContentState } from "draft-js";
 import React from "react";
-//#region src/lib/api/lists.d.ts
 export declare const DRAFT_DEFAULT_MAX_DEPTH = 4;
 export declare const DRAFT_DEFAULT_DEPTH_CLASS = "public-DraftStyleDefault-depth";
 /**
@@ -23,8 +22,6 @@ export declare const getListNestingStyles: (maxDepth: number, minDepth?: number,
  * @param {ContentBlock} block
  */
 export declare const blockDepthStyleFn: (block: ContentBlock) => string;
-//#endregion
-//#region src/lib/api/copypaste.d.ts
 export declare const onDraftEditorCopy: (editor: Editor, e: React.ClipboardEvent<HTMLElement>) => void;
 export declare const onDraftEditorCut: (editor: Editor, e: React.ClipboardEvent<HTMLElement>) => void;
 /**
@@ -44,8 +41,6 @@ export declare const getDraftEditorPastedContent: (html: string | undefined) => 
  * This SHOULD NOT be used for stripPastedStyles editor.
  */
 export declare const handleDraftEditorPastedText: (html: string | undefined, editorState: EditorState) => false | EditorState;
-//#endregion
-//#region src/lib/api/conversion.d.ts
 /**
  * Creates a new EditorState from a RawDraftContentState, or an empty editor state by
  * passing `null`. Optionally takes a decorator.
@@ -56,4 +51,3 @@ export declare const createEditorStateFromRaw: (rawContentState: RawDraftContent
  * the editor content is empty (no text, entities, styles).
  */
 export declare const serialiseEditorStateToRaw: (editorState: EditorState) => RawDraftContentState | null;
-//#endregion

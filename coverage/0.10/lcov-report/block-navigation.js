@@ -1,43 +1,49 @@
 /* eslint-disable */
-var jumpToCode = (function init() {
-  // Classes of code we would like to highlight in the file view
-  var missingCoverageClasses = [".cbranch-no", ".cstat-no", ".fstat-no"];
+// Classes of code we would like to highlight in the file view
+const missingCoverageClasses = [".cbranch-no", ".cstat-no", ".fstat-no", ".cmcdc-no"];
 
-  // Elements to highlight in the file listing view
-  var fileListingElements = ["td.pct.low"];
+// Elements to highlight in the file listing view
+const fileListingElements = ["td.pct.low"];
 
-  // We don't want to select elements that are direct descendants of another match
-  var notSelector = ":not(" + missingCoverageClasses.join("):not(") + ") > "; // becomes `:not(a):not(b) > `
+// We don't want to select elements that are direct descendants of another match
+const notSelector = `:not(${missingCoverageClasses.join("):not(")}) > `; // becomes `:not(a):not(b) > `
 
-  // Selector that finds elements on the page to which we can jump
-  var selector =
-    fileListingElements.join(", ") +
-    ", " +
-    notSelector +
-    missingCoverageClasses.join(", " + notSelector); // becomes `:not(a):not(b) > a, :not(a):not(b) > b`
+// Selector that finds elements on the page to which we can jump
+const missingCoverageSelector = [
+  ...fileListingElements,
+  ...missingCoverageClasses.map((className) => notSelector + className),
+].join(", "); // becomes `td.pct.low, :not(a):not(b) > a, :not(a):not(b) > b`
 
+// Enables block navigation for `root`, the returned function disables it
+function addBlockNavigation(root = document) {
   // The NodeList of matching elements
-  var missingCoverageElements = document.querySelectorAll(selector);
+  const missingCoverageElements = root.querySelectorAll(missingCoverageSelector);
+  const controller = new AbortController();
 
-  var currentIndex;
+  let currentIndex;
 
   function toggleClass(index) {
-    missingCoverageElements.item(currentIndex).classList.remove("highlighted");
+    missingCoverageElements.item(currentIndex)?.classList.remove("highlighted");
     missingCoverageElements.item(index).classList.add("highlighted");
   }
 
   function makeCurrent(index) {
     toggleClass(index);
     currentIndex = index;
-    missingCoverageElements.item(index).scrollIntoView({
+    const element = missingCoverageElements.item(index);
+    element.scrollIntoView({
       behavior: "smooth",
       block: "center",
       inline: "center",
     });
+    // annotations made focusable by tooltip.js then open their tooltip with Enter
+    if (element.tabIndex >= 0) {
+      element.focus({ preventScroll: true });
+    }
   }
 
   function goToPrevious() {
-    var nextIndex = 0;
+    let nextIndex = 0;
     if (typeof currentIndex !== "number" || currentIndex === 0) {
       nextIndex = missingCoverageElements.length - 1;
     } else if (missingCoverageElements.length > 1) {
@@ -48,7 +54,7 @@ var jumpToCode = (function init() {
   }
 
   function goToNext() {
-    var nextIndex = 0;
+    let nextIndex = 0;
 
     if (typeof currentIndex === "number" && currentIndex < missingCoverageElements.length - 1) {
       nextIndex = currentIndex + 1;
@@ -57,12 +63,16 @@ var jumpToCode = (function init() {
     makeCurrent(nextIndex);
   }
 
-  return function jump(event) {
+  function jump(event) {
     if (
       document.getElementById("fileSearch") === document.activeElement &&
       document.activeElement != null
     ) {
       // if we're currently focused on the search input, we don't want to navigate
+      return;
+    }
+
+    if (missingCoverageElements.length === 0) {
       return;
     }
 
@@ -77,6 +87,9 @@ var jumpToCode = (function init() {
         goToPrevious();
         break;
     }
-  };
-})();
-window.addEventListener("keydown", jumpToCode);
+  }
+
+  window.addEventListener("keydown", jump, { signal: controller.signal });
+
+  return () => controller.abort();
+}

@@ -1,5 +1,5 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region \0rolldown/runtime.js
+// \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -7,12 +7,14 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -20,17 +22,16 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 	value: mod,
 	enumerable: true
 }) : target, mod));
-//#endregion
 let draft_js_lib_getContentStateFragment = require("draft-js/lib/getContentStateFragment");
-draft_js_lib_getContentStateFragment = __toESM(draft_js_lib_getContentStateFragment);
 let draft_js_lib_getDraftEditorSelection = require("draft-js/lib/getDraftEditorSelection");
-draft_js_lib_getDraftEditorSelection = __toESM(draft_js_lib_getDraftEditorSelection);
 let draft_js_lib_editOnCopy = require("draft-js/lib/editOnCopy");
-draft_js_lib_editOnCopy = __toESM(draft_js_lib_editOnCopy);
 let draft_js_lib_editOnCut = require("draft-js/lib/editOnCut");
-draft_js_lib_editOnCut = __toESM(draft_js_lib_editOnCut);
 let draft_js = require("draft-js");
-//#region src/lib/api/lists.ts
+draft_js_lib_getContentStateFragment = __toESM(draft_js_lib_getContentStateFragment);
+draft_js_lib_getDraftEditorSelection = __toESM(draft_js_lib_getDraftEditorSelection);
+draft_js_lib_editOnCopy = __toESM(draft_js_lib_editOnCopy);
+draft_js_lib_editOnCut = __toESM(draft_js_lib_editOnCut);
+// src/lib/api/lists.ts
 const DRAFT_DEFAULT_MAX_DEPTH = 4;
 const DRAFT_DEFAULT_DEPTH_CLASS = "public-DraftStyleDefault-depth";
 /**
@@ -87,8 +88,7 @@ const blockDepthStyleFn = (block) => {
 	const depth = block.getDepth();
 	return depth > 4 ? `${DRAFT_DEFAULT_DEPTH_CLASS}${String(depth)}` : "";
 };
-//#endregion
-//#region src/lib/api/copypaste.ts
+// src/lib/api/copypaste.ts
 const FRAGMENT_ATTR = "data-draftjs-conductor-fragment";
 const DRAFT_DECORATOR = "[data-contents=\"true\"] [contenteditable=\"false\"]";
 const isSelectionInDecorator = (selection) => {
@@ -177,8 +177,7 @@ const handleDraftEditorPastedText = (html, editorState) => {
 	}
 	return false;
 };
-//#endregion
-//#region src/lib/api/conversion.ts
+// src/lib/api/conversion.ts
 const EMPTY_CONTENT_STATE = null;
 /**
 * Creates a new EditorState from a RawDraftContentState, or an empty editor state by
@@ -203,7 +202,6 @@ const serialiseEditorStateToRaw = (editorState) => {
 		return block.text.trim().length === 0 && (!block.entityRanges || block.entityRanges.length === 0) && (!block.inlineStyleRanges || block.inlineStyleRanges.length === 0);
 	}) ? EMPTY_CONTENT_STATE : rawContentState;
 };
-//#endregion
 exports.DRAFT_DEFAULT_DEPTH_CLASS = DRAFT_DEFAULT_DEPTH_CLASS;
 exports.DRAFT_DEFAULT_MAX_DEPTH = DRAFT_DEFAULT_MAX_DEPTH;
 exports.blockDepthStyleFn = blockDepthStyleFn;

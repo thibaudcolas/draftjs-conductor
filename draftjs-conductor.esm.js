@@ -3,7 +3,7 @@ import getDraftEditorSelection from "draft-js/lib/getDraftEditorSelection";
 import editOnCopy from "draft-js/lib/editOnCopy";
 import editOnCut from "draft-js/lib/editOnCut";
 import { ContentState, EditorState, Modifier, convertFromRaw, convertToRaw } from "draft-js";
-//#region src/lib/api/lists.ts
+// src/lib/api/lists.ts
 const DRAFT_DEFAULT_MAX_DEPTH = 4;
 const DRAFT_DEFAULT_DEPTH_CLASS = "public-DraftStyleDefault-depth";
 /**
@@ -60,8 +60,7 @@ const blockDepthStyleFn = (block) => {
 	const depth = block.getDepth();
 	return depth > 4 ? `${DRAFT_DEFAULT_DEPTH_CLASS}${String(depth)}` : "";
 };
-//#endregion
-//#region src/lib/api/copypaste.ts
+// src/lib/api/copypaste.ts
 const FRAGMENT_ATTR = "data-draftjs-conductor-fragment";
 const DRAFT_DECORATOR = "[data-contents=\"true\"] [contenteditable=\"false\"]";
 const isSelectionInDecorator = (selection) => {
@@ -150,8 +149,7 @@ const handleDraftEditorPastedText = (html, editorState) => {
 	}
 	return false;
 };
-//#endregion
-//#region src/lib/api/conversion.ts
+// src/lib/api/conversion.ts
 const EMPTY_CONTENT_STATE = null;
 /**
 * Creates a new EditorState from a RawDraftContentState, or an empty editor state by
@@ -176,5 +174,4 @@ const serialiseEditorStateToRaw = (editorState) => {
 		return block.text.trim().length === 0 && (!block.entityRanges || block.entityRanges.length === 0) && (!block.inlineStyleRanges || block.inlineStyleRanges.length === 0);
 	}) ? EMPTY_CONTENT_STATE : rawContentState;
 };
-//#endregion
 export { DRAFT_DEFAULT_DEPTH_CLASS, DRAFT_DEFAULT_MAX_DEPTH, blockDepthStyleFn, createEditorStateFromRaw, generateListNestingStyles, getDraftEditorPastedContent, getListNestingStyles, handleDraftEditorPastedText, onDraftEditorCopy, onDraftEditorCut, registerCopySource, serialiseEditorStateToRaw };

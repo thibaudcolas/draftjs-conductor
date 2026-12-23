@@ -1,15 +1,19 @@
 /* eslint-disable */
-var addSorting = (function () {
-  "use strict";
-  var cols,
-    currentSort = {
-      index: 0,
-      desc: false,
-    };
+"use strict";
+
+// Enables sorting and filtering of the summary table in `root`, the returned
+// function disables them
+function addSorting(root = document) {
+  const controller = new AbortController();
+  const currentSort = {
+    index: 0,
+    desc: false,
+  };
+  let cols;
 
   // returns the summary table element
   function getTable() {
-    return document.querySelector(".coverage-summary");
+    return root.querySelector(".coverage-summary");
   }
   // returns the thead element of the summary table
   function getTableHeader() {
@@ -25,8 +29,8 @@ var addSorting = (function () {
   }
 
   function onFilterInput() {
-    const searchValue = document.getElementById("fileSearch").value;
-    const rows = document.getElementsByTagName("tbody")[0].children;
+    const searchValue = root.querySelector("#fileSearch").value;
+    const rows = getTableBody().children;
 
     // Try to create a RegExp from the searchValue. If it fails (invalid regex),
     // it will be treated as a plain text search
@@ -55,23 +59,21 @@ var addSorting = (function () {
 
   // loads the search box
   function addSearchBox() {
-    var template = document.getElementById("filterTemplate");
-    var templateClone = template.content.cloneNode(true);
-    templateClone.getElementById("fileSearch").oninput = onFilterInput;
+    const template = root.querySelector("#filterTemplate");
+    const templateClone = template.content.cloneNode(true);
+    templateClone
+      .getElementById("fileSearch")
+      .addEventListener("input", onFilterInput, { signal: controller.signal });
     template.parentElement.appendChild(templateClone);
   }
 
   // loads all columns
   function loadColumns() {
-    var colNodes = getTableHeader().querySelectorAll("th"),
-      colNode,
-      cols = [],
-      col,
-      i;
+    const colNodes = getTableHeader().querySelectorAll("th");
+    const cols = [];
 
-    for (i = 0; i < colNodes.length; i += 1) {
-      colNode = colNodes[i];
-      col = {
+    for (const colNode of colNodes) {
+      const col = {
         key: colNode.getAttribute("data-col"),
         sortable: !colNode.getAttribute("data-nosort"),
         type: colNode.getAttribute("data-type") || "string",
@@ -87,16 +89,12 @@ var addSorting = (function () {
   // attaches a data attribute to every tr element with an object
   // of data values keyed by column name
   function loadRowData(tableRow) {
-    var tableCols = tableRow.querySelectorAll("td"),
-      colNode,
-      col,
-      data = {},
-      i,
-      val;
-    for (i = 0; i < tableCols.length; i += 1) {
-      colNode = tableCols[i];
-      col = cols[i];
-      val = colNode.getAttribute("data-value");
+    const tableCols = tableRow.querySelectorAll("td");
+    const data = {};
+
+    for (let i = 0; i < tableCols.length; i += 1) {
+      const col = cols[i];
+      let val = tableCols[i].getAttribute("data-value");
       if (col.type === "number") {
         val = Number(val);
       }
@@ -106,51 +104,37 @@ var addSorting = (function () {
   }
   // loads all row data
   function loadData() {
-    var rows = getTableBody().querySelectorAll("tr"),
-      i;
-
-    for (i = 0; i < rows.length; i += 1) {
-      rows[i].data = loadRowData(rows[i]);
+    for (const row of getTableBody().querySelectorAll("tr")) {
+      row.data = loadRowData(row);
     }
   }
   // sorts the table using the data for the ith column
   function sortByIndex(index, desc) {
-    var key = cols[index].key,
-      sorter = function (a, b) {
-        a = a.data[key];
-        b = b.data[key];
-        return a < b ? -1 : a > b ? 1 : 0;
-      },
-      finalSorter = sorter,
-      tableBody = document.querySelector(".coverage-summary tbody"),
-      rowNodes = tableBody.querySelectorAll("tr"),
-      rows = [],
-      i;
+    const key = cols[index].key;
+    const sorter = (a, b) => {
+      a = a.data[key];
+      b = b.data[key];
+      return a < b ? -1 : a > b ? 1 : 0;
+    };
+    const finalSorter = desc ? (a, b) => -1 * sorter(a, b) : sorter;
+    const tableBody = getTableBody();
+    const rows = [...tableBody.querySelectorAll("tr")];
 
-    if (desc) {
-      finalSorter = function (a, b) {
-        return -1 * sorter(a, b);
-      };
-    }
-
-    for (i = 0; i < rowNodes.length; i += 1) {
-      rows.push(rowNodes[i]);
-      tableBody.removeChild(rowNodes[i]);
+    for (const row of rows) {
+      tableBody.removeChild(row);
     }
 
     rows.sort(finalSorter);
 
-    for (i = 0; i < rows.length; i += 1) {
-      tableBody.appendChild(rows[i]);
+    for (const row of rows) {
+      tableBody.appendChild(row);
     }
   }
   // removes sort indicators for current column being sorted
   function removeSortIndicators() {
-    var col = getNthColumn(currentSort.index),
-      cls = col.className;
+    const col = getNthColumn(currentSort.index);
 
-    cls = cls.replace(/ sorted$/, "").replace(/ sorted-desc$/, "");
-    col.className = cls;
+    col.className = col.className.replace(/ sorted$/, "").replace(/ sorted-desc$/, "");
   }
   // adds sort indicators for current column being sorted
   function addSortIndicators() {
@@ -158,13 +142,18 @@ var addSorting = (function () {
   }
   // adds event listeners for all sorter widgets
   function enableUI() {
-    var i,
-      el,
-      ithSorter = function ithSorter(i) {
-        var col = cols[i];
+    cols.forEach((col, i) => {
+      if (!col.sortable) {
+        return;
+      }
 
-        return function () {
-          var desc = col.defaultDescSort;
+      // add the click event handler on the th so users
+      // dont have to click on those tiny arrows
+      const el = getNthColumn(i).querySelector(".sorter").parentElement;
+      el.addEventListener(
+        "click",
+        () => {
+          let desc = col.defaultDescSort;
 
           if (currentSort.index === i) {
             desc = !currentSort.desc;
@@ -174,32 +163,19 @@ var addSorting = (function () {
           currentSort.index = i;
           currentSort.desc = desc;
           addSortIndicators();
-        };
-      };
-    for (i = 0; i < cols.length; i += 1) {
-      if (cols[i].sortable) {
-        // add the click event handler on the th so users
-        // dont have to click on those tiny arrows
-        el = getNthColumn(i).querySelector(".sorter").parentElement;
-        if (el.addEventListener) {
-          el.addEventListener("click", ithSorter(i));
-        } else {
-          el.attachEvent("onclick", ithSorter(i));
-        }
-      }
-    }
+        },
+        { signal: controller.signal },
+      );
+    });
   }
-  // adds sorting functionality to the UI
-  return function () {
-    if (!getTable()) {
-      return;
-    }
+
+  if (getTable()) {
     cols = loadColumns();
     loadData();
     addSearchBox();
     addSortIndicators();
     enableUI();
-  };
-})();
+  }
 
-window.addEventListener("load", addSorting);
+  return () => controller.abort();
+}

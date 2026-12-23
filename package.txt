@@ -1,21 +1,19 @@
-run draftjs-conductor@3.0.0 prepare
-run vp config --no-agent
 npm notice
 📦  draftjs-conductor@3.0.0
 Tarball Contents
 1.1kB LICENSE
 10.8kB README.md
-10.1kB dist/draftjs-conductor.cjs.js
-2.9kB dist/draftjs-conductor.d.ts
-8.1kB dist/draftjs-conductor.esm.js
-2.7kB package.json
+10.0kB dist/draftjs-conductor.cjs.js
+2.7kB dist/draftjs-conductor.d.ts
+8.0kB dist/draftjs-conductor.esm.js
+3.1kB package.json
 Tarball Details
 name: draftjs-conductor
 version: 3.0.0
 filename: draftjs-conductor-3.0.0.tgz
 package size: 9.2 kB
 unpacked size: 35.7 kB
-shasum: 35d634ab3a3014ba4913446abafb35f21d7747ba
-integrity: sha512-aka0RQvJrsKFe[...]JlV3aKVwwwYPQ==
+shasum: e16619f37f373baa390826b9d1f5cfd25d9cea83
+integrity: sha512-ecNL48dYvA/bo[...]7WeMLUTZQ6+gA==
 total files: 6
 npm notice
