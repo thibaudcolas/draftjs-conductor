@@ -196,7 +196,6 @@ export default defineConfig({
     ignorePatterns: [
       "docs/flow-typed/**",
       "pnpm-lock.yaml",
-      "storybook-static/",
       "node_modules",
       "*.min.js",
       "coverage/",

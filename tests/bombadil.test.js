@@ -17,7 +17,7 @@ it("explores the integration editor", async () => {
       [
         "browser",
         "test",
-        globalThis.storyURL + "clipboard",
+        globalThis.fixtureURL + "clipboard",
         "tests/editor.bombadil.ts",
         "--headless",
         ...options,

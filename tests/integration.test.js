@@ -9,9 +9,9 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
 });
-async function openStory(name) {
+async function openFixture(name) {
   const page = await browser.newPage();
-  await page.goto(globalThis.storyURL + name);
+  await page.goto(globalThis.fixtureURL + name);
   await page.waitForSelector("[contenteditable=true]");
   const version = await page.evaluate(
     () => document.documentElement.dataset.draftVersion,
@@ -37,7 +37,7 @@ it.each(["copy", "cut"])(
           )
           .join("");
         const style = tc.draw(g.sampledFrom(["BOLD", "ITALIC"]));
-        const page = await openStory("clipboard");
+        const page = await openFixture("clipboard");
         try {
           await page.type("[contenteditable=true]", prefix + text);
           await page.keyboard.down("Shift");
@@ -104,7 +104,7 @@ it.each(["copy", "cut"])(
     ),
 );
 it("applies depth classes and indentation beyond the Draft.js limit", async () => {
-  const page = await openStory("nested-lists");
+  const page = await openFixture("nested-lists");
   try {
     const margins = await page.$$eval(".DemoEditor li", (items) =>
       items.map((el) => getComputedStyle(el).marginLeft),
@@ -119,7 +119,7 @@ it("applies depth classes and indentation beyond the Draft.js limit", async () =
 it.each(["Backspace", "Delete"])(
   "%s removes a rule without merging text into it",
   async (key) => {
-    const page = await openStory("clipboard");
+    const page = await openFixture("clipboard");
     try {
       await page.focus("[contenteditable=true]");
       await page.click("button::-p-text(HR)");
