@@ -84,5 +84,5 @@
     "test:browser": "vp test run --config tests/vitest.config.ts integration",
     "prepare": "vp config --no-agent"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.31.0"
 }
