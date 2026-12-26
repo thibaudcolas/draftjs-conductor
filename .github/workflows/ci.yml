@@ -29,7 +29,7 @@ jobs:
           node-version-file: ".node-version"
           package-manager-cache: false
       # Always verify the manifest and lockfile, even when the cache hits.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
       # Verify that prepare installed the Vite+ dispatcher.
       - run: git log -1 --pretty=%B >> latest.log && git hook run commit-msg -- latest.log

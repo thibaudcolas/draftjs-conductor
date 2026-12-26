@@ -36,7 +36,7 @@ jobs:
         with:
           node-version-file: ".node-version"
           package-manager-cache: false
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm exec semantic-release
