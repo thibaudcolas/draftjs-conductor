@@ -13,7 +13,7 @@ version: 3.0.1
 filename: draftjs-conductor-3.0.1.tgz
 package size: 9.2 kB
 unpacked size: 35.7 kB
-shasum: 2a55a4cc6b6877c5ad043196bcae112679e02964
-integrity: sha512-0mnngFvHqOJta[...]l4emgcuZmnk5g==
+shasum: 49da607e2ae2af5d2609fb49c8d88a50d65e5724
+integrity: sha512-SHqdoOK2/YTgT[...]jigJY+OnnM2Vw==
 total files: 6
 npm notice
