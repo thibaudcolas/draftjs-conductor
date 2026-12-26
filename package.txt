@@ -1,5 +1,5 @@
 npm notice
-📦  draftjs-conductor@3.0.0
+📦  draftjs-conductor@3.0.1
 Tarball Contents
 1.1kB LICENSE
 10.8kB README.md
@@ -9,11 +9,11 @@ Tarball Contents
 3.1kB package.json
 Tarball Details
 name: draftjs-conductor
-version: 3.0.0
-filename: draftjs-conductor-3.0.0.tgz
+version: 3.0.1
+filename: draftjs-conductor-3.0.1.tgz
 package size: 9.2 kB
 unpacked size: 35.7 kB
-shasum: d415fcab35c953660b0a44e2d72167496918d291
-integrity: sha512-U7Ty1RB3IE9cM[...]yvKofCXnh5Atw==
+shasum: 0002a2a504b6ee0bd54c334b5d9e49f2d6ad1b1a
+integrity: sha512-2rVKtN289XBLi[...]4gkuZUgtV01bQ==
 total files: 6
 npm notice
