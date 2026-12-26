@@ -2,7 +2,7 @@ virtualStoreType: global
 overrides:
   "isomorphic-fetch>node-fetch": "^2.7.0"
   "@types/react": "16.14.26"
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
 allowBuilds:
   esbuild: true
   koffi: true
