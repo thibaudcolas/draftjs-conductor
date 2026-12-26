@@ -35,7 +35,7 @@
     "@antithesishq/bombadil": "0.9.0",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "@hegeldev/hegel": "0.6.8",
+    "@hegeldev/hegel": "0.6.11",
     "@semantic-release/changelog": "8.0.0",
     "@semantic-release/exec": "8.0.1",
     "@semantic-release/git": "12.0.0",
